@@ -3,9 +3,9 @@ export const SITE = {
   tagline: 'Early Tech, AI, Security & DevTools News',
   description:
     'Fast, concise coverage of breaking technology, AI releases, developer tools, cybersecurity, and cloud infrastructure.',
-  url: 'https://earlybyte.com',
+  url: 'https://earlybyte.pages.dev',
   twitterHandle: '@earlybyte',
-  email: 'contact@earlybyte.com',
+  email: 'contact@earlybyte.pages.dev',
   // Set your Google AdSense publisher ID if used alongside or instead of Adsterra
   adsenseClientId: '',
   // Set your Buttondown / newsletter form action URL when ready
