@@ -5,8 +5,6 @@ pubDate: 2026-12-30T11:42:00Z
 category: "security"
 tags: ["security", "tech-news", "google-news"]
 author: "EarlyByte Editorial"
-image: "/images/news/post-quantum-encryption.jpg"
-imageAlt: "New macOS RPG Stealer Poses as Chrome Update to Steal Passwords and Hijack Browser Sessions"
 sourceName: "The Hacker News"
 sourceUrl: "https://news.google.com/rss/articles/CBMiggFBVV95cUxNNnU2a2E1UFZfTVdON1VLT1VBQ1B5eWRsdm9keFoxUTBySENlSzFyRnRxWTZHbDdFUXhFOFQxOHhnY0NTVG1ZNlJINTFuaUFkQk5HTWlJemxnWGRpNXlTWmI1aE5RWnhpcHNjMTY4VUhOTjNmWEdyVmxmdTAyUE4wUjl3?oc=5"
 featured: false

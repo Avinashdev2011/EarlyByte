@@ -5,8 +5,6 @@ pubDate: 2026-12-30T15:27:25Z
 category: "ai"
 tags: ["ai", "tech-news", "google-news"]
 author: "EarlyByte Editorial"
-image: "/images/news/ai-agents-workflows.jpg"
-imageAlt: "How Elon Musk Copied Anthropic’s A.I. and Got Caught"
 sourceName: "The New York Times"
 sourceUrl: "https://news.google.com/rss/articles/CBMikAFBVV95cUxPTHo3ZEZ5dGFTVEI4Vy04RlozYVltcTlqUW9Da0p1TnBpVUw3TldYb3VhTzc0bEdQaWYzNy1CZmNGZHJoczJNclNkbGk5OExScXJTZ0J6LXZlYmVRdGR3SFplOHZaWXZRSy12NTVLdDBTWl8xbU4zb2t0YVh5ajctS3NwejRoSDhFa3RPT1Q2blM?oc=5"
 featured: false

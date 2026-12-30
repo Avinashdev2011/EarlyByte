@@ -5,8 +5,6 @@ pubDate: 2026-12-30T04:30:00Z
 category: "cloud"
 tags: ["cloud", "tech-news", "google-news"]
 author: "EarlyByte Editorial"
-image: "/images/news/edge-datacenter-cloud.jpg"
-imageAlt: "Huskeys tops CISO Whisperer's 2026 edge security list"
 sourceName: "SecurityBrief New Zealand"
 sourceUrl: "https://news.google.com/rss/articles/CBMikAFBVV95cUxQcENIYnM3aHpMeTVRMWlWejZ5MFdNQlQwSjBOSnRPZm9VMV9wZkh6dVJBRXNTZFNGdUpzekI0T1Y0b205c2ZnTmFnTHRrVFlqUTJLQ0p3ZGsyRlNxZXFOMlhUM3pvcGNiXzNkc3QzVXZmSGh5RnFSUDZ2SDBOUUExYWZuYUJGVmt4ZS1IbWs3eWU?oc=5"
 featured: false

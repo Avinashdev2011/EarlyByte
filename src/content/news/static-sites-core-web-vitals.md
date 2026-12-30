@@ -5,8 +5,6 @@ pubDate: 2026-12-29T14:30:00Z
 category: "cloud"
 tags: ["seo", "performance", "cloudflare-pages"]
 author: "EarlyByte Editorial"
-image: "/images/news/edge-datacenter-cloud.jpg"
-imageAlt: "Global edge data center infrastructure"
 featured: false
 draft: false
 ---

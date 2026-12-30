@@ -5,8 +5,6 @@ pubDate: 2026-12-30T18:00:00Z
 category: "devtools"
 tags: ["automation", "rss", "astro", "tech-news"]
 author: "EarlyByte Editorial"
-image: "/images/news/lightweight-web-frameworks.jpg"
-imageAlt: "Modern tech newsroom desk setup"
 featured: false
 draft: false
 ---

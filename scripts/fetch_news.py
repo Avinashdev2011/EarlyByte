@@ -28,13 +28,23 @@ NEWS_DIR = ROOT_DIR / "src" / "content" / "news"
 
 USER_AGENT = "EarlyByteNewsBot/1.0 (+https://earlybyte.pages.dev)"
 
-CATEGORY_IMAGES = {
-    "ai": "/images/news/ai-agents-workflows.jpg",
-    "security": "/images/news/post-quantum-encryption.jpg",
-    "hardware": "/images/news/smart-glasses-ai.jpg",
-    "devtools": "/images/news/lightweight-web-frameworks.jpg",
-    "cloud": "/images/news/edge-datacenter-cloud.jpg",
-}
+
+def extract_image_from_item(item: ET.Element, raw_desc: str) -> str:
+    """Extract a unique image URL from RSS media tags or description HTML, if present."""
+    for child in item:
+        tag = child.tag.lower()
+        if tag.endswith("content") or tag.endswith("thumbnail"):
+            url = child.attrib.get("url", "").strip()
+            if url.startswith("http"):
+                return url
+        if tag == "enclosure" and child.attrib.get("type", "").startswith("image/"):
+            url = child.attrib.get("url", "").strip()
+            if url.startswith("http"):
+                return url
+    match = re.search(r'<img[^>]+src=["\'](https?://[^"\']+)["\']', raw_desc, re.IGNORECASE)
+    if match:
+        return match.group(1)
+    return ""
 
 
 def strip_html(raw: str) -> str:
@@ -102,12 +112,14 @@ def extract_entries(root: ET.Element, default_source: str) -> list[dict[str, str
     for item in root.findall("./channel/item"):
         raw_title = (item.findtext("title") or "").strip()
         link = (item.findtext("link") or "").strip()
-        desc = strip_html(item.findtext("description") or "")
+        raw_desc = item.findtext("description") or ""
+        desc = strip_html(raw_desc)
         pub = item.findtext("pubDate") or ""
         source_el = item.find("source")
         publisher = (source_el.text or "").strip() if source_el is not None and source_el.text else ""
         title = clean_google_news_title(raw_title, publisher)
         source_name = publisher or default_source
+        image_url = extract_image_from_item(item, raw_desc)
 
         if title and link:
             entries.append(
@@ -117,6 +129,7 @@ def extract_entries(root: ET.Element, default_source: str) -> list[dict[str, str
                     "summary": desc,
                     "pubDate": pub,
                     "sourceName": source_name,
+                    "image": image_url,
                 }
             )
 
@@ -183,7 +196,6 @@ def main() -> int:
         feed_name = feed["name"]
         url = feed["url"]
         category = feed.get("category", "devtools")
-        default_image = CATEGORY_IMAGES.get(category, "/images/news/lightweight-web-frameworks.jpg")
 
         root = fetch_xml(url)
         if root is None:
@@ -218,6 +230,12 @@ def main() -> int:
                     summary += "..."
 
             draft_flag = "false" if args.publish else "true"
+            image_lines = ""
+            if item.get("image"):
+                image_lines = (
+                    f'image: "{yaml_escape(item["image"])}"\n'
+                    f'imageAlt: "{yaml_escape(item["title"])}"\n'
+                )
             md = (
                 f"---\n"
                 f'title: "{yaml_escape(item["title"])}"\n'
@@ -226,8 +244,7 @@ def main() -> int:
                 f'category: "{category}"\n'
                 f'tags: ["{category}", "tech-news", "google-news"]\n'
                 f'author: "EarlyByte Editorial"\n'
-                f'image: "{default_image}"\n'
-                f'imageAlt: "{yaml_escape(item["title"])}"\n'
+                f"{image_lines}"
                 f'sourceName: "{yaml_escape(item["sourceName"])}"\n'
                 f'sourceUrl: "{yaml_escape(item["link"])}"\n'
                 f"featured: false\n"

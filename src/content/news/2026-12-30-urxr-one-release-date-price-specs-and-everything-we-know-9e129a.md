@@ -5,8 +5,6 @@ pubDate: 2026-12-30T17:56:45Z
 category: "hardware"
 tags: ["hardware", "tech-news", "google-news"]
 author: "EarlyByte Editorial"
-image: "/images/news/smart-glasses-ai.jpg"
-imageAlt: "URXR One: Release Date, Price, Specs, and Everything We Know"
 sourceName: "vr.org"
 sourceUrl: "https://news.google.com/rss/articles/CBMiO0FVX3lxTFBMOFRxVExKYTlmdXBxTWtpRGR0QTNOWldoc29JTEhFLTVlOFpHU0JzSk4wbF8yQXlIeXdv?oc=5"
 featured: false
