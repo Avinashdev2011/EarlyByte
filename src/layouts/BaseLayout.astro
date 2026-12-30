@@ -1,0 +1,45 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SEOHead from '../components/SEOHead.astro';
+import { SITE } from '../site.config';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  type?: 'website' | 'article';
+  pubDate?: Date;
+  updatedDate?: Date;
+  author?: string;
+  category?: string;
+  categorySlug?: string;
+  tags?: string[];
+}
+
+const props = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <SEOHead {...props} />
+    {
+      SITE.adsterra.enabled && SITE.adsterra.popunderSrc && (
+        <script is:inline data-cfasync="false" src={SITE.adsterra.popunderSrc} />
+      )
+    }
+  </head>
+  <body>
+    <Header />
+    <main class="container">
+      <slot />
+    </main>
+    <Footer />
+    {
+      SITE.adsterra.enabled && SITE.adsterra.socialBarSrc && (
+        <script is:inline data-cfasync="false" src={SITE.adsterra.socialBarSrc} />
+      )
+    }
+  </body>
+</html>

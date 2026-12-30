@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../site.config';
+---
+
+<BaseLayout title="About" description={`About ${SITE.name} and our editorial workflow.`}>
+  <div class="prose">
+    <h1>About {SITE.name}</h1>
+    <p>
+      {SITE.name} delivers fast, concise coverage of technology releases, artificial intelligence,
+      developer tooling, cloud infrastructure, and cybersecurity.
+    </p>
+    <p>
+      We monitor primary engineering blogs, open-source release notes, and official advisories so
+      readers get accurate updates early—summarized clearly with direct links to original sources.
+    </p>
+  </div>
+</BaseLayout>

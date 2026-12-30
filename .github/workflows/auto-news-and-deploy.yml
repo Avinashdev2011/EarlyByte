@@ -1,0 +1,48 @@
+name: Auto Fetch Tech News & Build
+
+on:
+  schedule:
+    # Runs every 6 hours
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch latest tech news
+        run: python scripts/fetch_news.py --publish --limit 2
+
+      - name: Commit new posts if any
+        run: |
+          git config user.name "earlybyte-bot"
+          git config user.email "bot@earlybyte.example"
+          git add src/content/news scripts/seen_items.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: auto-fetch latest tech news"
+            git push
+          else
+            echo "No new news items."
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies & build Astro site
+        run: |
+          npm ci
+          npm run build

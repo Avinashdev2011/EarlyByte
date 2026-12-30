@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../site.config';
+---
+
+<BaseLayout title="Privacy Policy" description={`Privacy Policy for ${SITE.name}.`}>
+  <div class="prose">
+    <h1>Privacy Policy</h1>
+    <p>Last updated: {new Date().toISOString().slice(0, 10)}</p>
+    <p>
+      {SITE.name} respects your privacy. We do not sell personal information.
+    </p>
+    <h2>Cookies and Advertising</h2>
+    <p>
+      Third-party vendors, including Google, may use cookies to serve ads based on a user's prior
+      visits to this website or other websites. Users may opt out of personalized advertising by
+      visiting <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>.
+    </p>
+    <h2>Analytics &amp; External Links</h2>
+    <p>
+      Our articles link to primary third-party sources. We are not responsible for the privacy
+      practices of external websites.
+    </p>
+    <h2>Contact</h2>
+    <p>Questions about this policy can be sent to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+  </div>
+</BaseLayout>

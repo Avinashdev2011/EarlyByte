@@ -1,0 +1,270 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import AdSlot from '../components/AdSlot.astro';
+import Newsletter from '../components/Newsletter.astro';
+import { CATEGORIES, SITE } from '../site.config';
+
+const posts = (await getCollection('news', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const leadPost = posts.find((p) => p.data.featured) ?? posts[0];
+const wirePosts = posts.filter((p) => p.id !== leadPost?.id).slice(0, 5);
+const gridPosts = posts.filter((p) => p.id !== leadPost?.id).slice(0, 12);
+---
+
+<BaseLayout title={SITE.name} description={SITE.description}>
+  <div class="desktop-ad">
+    <AdSlot variant="728x90" />
+  </div>
+  <div class="mobile-ad">
+    <AdSlot variant="320x50" />
+  </div>
+
+  <section class="frontpage-grid" aria-label="Top Stories">
+    <div class="lead-column">
+      {
+        leadPost && (
+          <article class="lead-story">
+            <a href={`/category/${leadPost.data.category}/`} class="kicker">
+              Top Story &middot; {CATEGORIES[leadPost.data.category]?.label ?? leadPost.data.category}
+            </a>
+            <h1>
+              <a href={`/news/${leadPost.id}/`}>{leadPost.data.title}</a>
+            </h1>
+            <p class="lead-deck">{leadPost.data.description}</p>
+            <div class="lead-byline">
+              <span>By {leadPost.data.author}</span>
+              <span>&middot;</span>
+              <time datetime={leadPost.data.pubDate.toISOString()}>
+                {leadPost.data.pubDate.toLocaleDateString('en-US', {
+                  month: 'long',
+                  day: 'numeric',
+                  year: 'numeric',
+                })}
+              </time>
+            </div>
+            <div class="lead-actions">
+              <a href={`/news/${leadPost.id}/`} class="btn">Read Full Story</a>
+              {
+                SITE.adsterra.enabled && SITE.adsterra.smartlinkUrl && (
+                  <a
+                    href={SITE.adsterra.smartlinkUrl}
+                    target="_blank"
+                    rel="sponsored noopener noreferrer"
+                    class="sponsored-link"
+                  >
+                    Sponsored Tech Deals &rarr;
+                  </a>
+                )
+              }
+            </div>
+          </article>
+        )
+      }
+    </div>
+
+    <aside class="wire-column" aria-label="Latest Wire">
+      <div class="section-bar">
+        <h2>The Latest</h2>
+      </div>
+      <ul class="wire-list">
+        {
+          wirePosts.map((post) => (
+            <li>
+              <a href={`/category/${post.data.category}/`} class="kicker">
+                {CATEGORIES[post.data.category]?.label ?? post.data.category}
+              </a>
+              <a href={`/news/${post.id}/`} class="wire-title">
+                {post.data.title}
+              </a>
+              <time datetime={post.data.pubDate.toISOString()}>
+                {post.data.pubDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+              </time>
+            </li>
+          ))
+        }
+      </ul>
+    </aside>
+  </section>
+
+  <AdSlot variant="native" label="Sponsored Stories" />
+
+  <section class="main-news-layout" aria-labelledby="latest-heading">
+    <div>
+      <div class="section-bar">
+        <h2 id="latest-heading">More News &amp; Briefs</h2>
+      </div>
+      <div class="grid-cards">
+        {gridPosts.map((post) => <ArticleCard post={post} />)}
+      </div>
+    </div>
+
+    <aside class="rail-sidebar" aria-label="Sidebar">
+      <AdSlot variant="300x250" />
+      <div class="topics-box">
+        <h3>Sections</h3>
+        <ul>
+          {
+            Object.entries(CATEGORIES).map(([slug, cat]) => (
+              <li>
+                <a href={`/category/${slug}/`}>{cat.label}</a>
+                <span>{cat.description}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </aside>
+  </section>
+
+  <Newsletter />
+</BaseLayout>
+
+<style>
+  .mobile-ad {
+    display: none;
+  }
+  .frontpage-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid var(--border-strong);
+    margin-bottom: 2rem;
+  }
+  .lead-story h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.85rem, 3.5vw, 2.65rem);
+    line-height: 1.15;
+    margin: 0.5rem 0 0.85rem;
+  }
+  .lead-story h1 a {
+    color: var(--text);
+  }
+  .lead-deck {
+    font-size: 1.12rem;
+    color: var(--text-muted);
+    margin: 0 0 1rem;
+    max-width: 62ch;
+    line-height: 1.55;
+  }
+  .lead-byline {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 1.25rem;
+  }
+  .lead-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+  }
+  .sponsored-link {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .section-bar {
+    border-bottom: 2px solid var(--border-strong);
+    padding-bottom: 0.4rem;
+    margin-bottom: 1rem;
+  }
+  .section-bar h2 {
+    margin: 0;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .wire-column {
+    border-left: 1px solid var(--border);
+    padding-left: 1.5rem;
+  }
+  .wire-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .wire-list li {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .wire-list li:last-child {
+    border-bottom: none;
+  }
+  .wire-title {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+  .wire-list time {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+  .main-news-layout {
+    display: grid;
+    grid-template-columns: 2.2fr 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  .topics-box {
+    border: 1px solid var(--border);
+    padding: 1.15rem;
+    background: var(--bg-subtle);
+  }
+  .topics-box h3 {
+    margin: 0 0 0.75rem;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .topics-box ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .topics-box li {
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .topics-box li:last-child {
+    border-bottom: none;
+  }
+  .topics-box a {
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .topics-box span {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  @media (max-width: 860px) {
+    .desktop-ad {
+      display: none;
+    }
+    .mobile-ad {
+      display: block;
+    }
+    .frontpage-grid,
+    .main-news-layout {
+      grid-template-columns: 1fr;
+    }
+    .wire-column {
+      border-left: none;
+      padding-left: 0;
+      border-top: 1px solid var(--border);
+      padding-top: 1.25rem;
+    }
+  }
+</style>

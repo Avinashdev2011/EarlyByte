@@ -1,0 +1,83 @@
+---
+import { SITE } from '../site.config';
+---
+
+<section class="newsletter-box" aria-labelledby="newsletter-heading">
+  <div>
+    <span class="kicker">Daily Briefing</span>
+    <h2 id="newsletter-heading">Get the morning tech briefing in your inbox</h2>
+    <p>Concise coverage of AI, software, security, and hardware—delivered free.</p>
+  </div>
+  {
+    SITE.newsletterActionUrl ? (
+      <form action={SITE.newsletterActionUrl} method="post" target="_blank" class="newsletter-form">
+        <label for="newsletter-email" class="sr-only">Email address</label>
+        <input id="newsletter-email" type="email" name="email" required placeholder="Enter your email..." />
+        <button type="submit" class="btn">Subscribe</button>
+      </form>
+    ) : (
+      <div class="newsletter-form">
+        <a href="/rss.xml" class="btn">Follow via RSS</a>
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .newsletter-box {
+    margin: 2.25rem 0;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--border-strong);
+    background: var(--bg-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+  }
+  .newsletter-box h2 {
+    font-family: var(--font-serif);
+    margin: 0.3rem 0 0.3rem;
+    font-size: clamp(1.15rem, 2.2vw, 1.35rem);
+  }
+  .newsletter-box p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+  }
+  .newsletter-form {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    width: auto;
+  }
+  input[type='email'] {
+    padding: 0.6rem 0.9rem;
+    border-radius: var(--radius);
+    border: 1px solid #d1d5db;
+    background: #ffffff;
+    color: var(--text);
+    min-width: 220px;
+    flex: 1;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+  @media (max-width: 640px) {
+    .newsletter-box {
+      padding: 1.15rem;
+    }
+    .newsletter-form {
+      width: 100%;
+    }
+    input[type='email'] {
+      min-width: 0;
+      width: 100%;
+    }
+  }
+</style>

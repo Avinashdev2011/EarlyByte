@@ -1,0 +1,79 @@
+---
+import { SITE } from '../site.config';
+
+export type AdVariant = '728x90' | '468x60' | '320x50' | '300x250' | '160x300' | '160x600' | 'native';
+
+interface Props {
+  variant?: AdVariant;
+  label?: string;
+}
+
+const { variant = '728x90', label = 'Advertisement' } = Astro.props;
+const adsterra = SITE.adsterra;
+const banner = variant !== 'native' ? adsterra.banners[variant] : null;
+---
+
+<aside class="ad-wrapper" aria-label={label}>
+  <span class="ad-label">{label}</span>
+  <div class="ad-slot-inner">
+    {
+      adsterra.enabled && variant === 'native' ? (
+        <>
+          <script
+            is:inline
+            async
+            fetchpriority="high"
+            data-cfasync="false"
+            src={adsterra.nativeBanner.src}
+          />
+          <div id={adsterra.nativeBanner.containerId} />
+        </>
+      ) : adsterra.enabled && banner ? (
+        <>
+          <script
+            is:inline
+            set:html={`var atOptions = { 'key': '${banner.key}', 'format': 'iframe', 'height': ${banner.height}, 'width': ${banner.width}, 'params': {} };`}
+          />
+          <script is:inline data-cfasync="false" src={banner.src} />
+        </>
+      ) : (
+        <div class="ad-placeholder">
+          <span>Ad Slot ({variant})</span>
+        </div>
+      )
+    }
+  </div>
+</aside>
+
+<style>
+  .ad-wrapper {
+    margin: 1.5rem 0;
+    padding: 0.65rem 0.85rem;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-subtle);
+    text-align: center;
+  }
+  .ad-label {
+    display: block;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 0.45rem;
+  }
+  .ad-slot-inner {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .ad-placeholder {
+    padding: 0.85rem;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    border: 1px dashed #d1d5db;
+    background: #ffffff;
+  }
+</style>

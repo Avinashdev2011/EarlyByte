@@ -1,0 +1,150 @@
+---
+import { SITE } from '../site.config';
+
+interface Props {
+  title: string;
+  description?: string;
+  canonicalPath?: string;
+  type?: 'website' | 'article';
+  pubDate?: Date;
+  updatedDate?: Date;
+  author?: string;
+  category?: string;
+  categorySlug?: string;
+  tags?: string[];
+}
+
+const {
+  title,
+  description = SITE.description,
+  canonicalPath = Astro.url.pathname,
+  type = 'website',
+  pubDate,
+  updatedDate,
+  author = SITE.name,
+  category,
+  categorySlug,
+  tags = [],
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, SITE.url).toString();
+const ogImageUrl = new URL('/og-default.svg', SITE.url).toString();
+const fullTitle = title === SITE.name ? `${SITE.name} — ${SITE.tagline}` : `${title} | ${SITE.name}`;
+
+const mainJsonLd =
+  type === 'article' && pubDate
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'NewsArticle',
+        headline: title,
+        description,
+        image: [ogImageUrl],
+        datePublished: pubDate.toISOString(),
+        dateModified: (updatedDate ?? pubDate).toISOString(),
+        author: {
+          '@type': 'Person',
+          name: author,
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: SITE.name,
+          url: SITE.url,
+          logo: {
+            '@type': 'ImageObject',
+            url: ogImageUrl,
+          },
+        },
+        mainEntityOfPage: canonicalUrl,
+        articleSection: category ?? 'Technology',
+        keywords: tags.join(', '),
+      }
+    : {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: SITE.name,
+        description: SITE.description,
+        url: SITE.url,
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: `${SITE.url}/search/?q={search_term_string}`,
+          'query-input': 'required name=search_term_string',
+        },
+      };
+
+const breadcrumbItems = [
+  { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+];
+if (category && categorySlug) {
+  breadcrumbItems.push({
+    '@type': 'ListItem',
+    position: 2,
+    name: category,
+    item: new URL(`/category/${categorySlug}/`, SITE.url).toString(),
+  });
+}
+if (type === 'article') {
+  breadcrumbItems.push({
+    '@type': 'ListItem',
+    position: breadcrumbItems.length + 1,
+    name: title,
+    item: canonicalUrl,
+  });
+}
+
+const breadcrumbJsonLd =
+  breadcrumbItems.length > 1
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbItems,
+      }
+    : null;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<meta
+  name="robots"
+  content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+/>
+{tags.length > 0 && <meta name="keywords" content={tags.join(', ')} />}
+<link rel="canonical" href={canonicalUrl} />
+<link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS Feed`} href="/rss.xml" />
+
+<!-- OpenGraph -->
+<meta property="og:type" content={type} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:image" content={ogImageUrl} />
+{type === 'article' && pubDate && <meta property="article:published_time" content={pubDate.toISOString()} />}
+{type === 'article' && (updatedDate || pubDate) && (
+  <meta property="article:modified_time" content={(updatedDate ?? pubDate)!.toISOString()} />
+)}
+{type === 'article' && category && <meta property="article:section" content={category} />}
+{type === 'article' && tags.map((tag) => <meta property="article:tag" content={tag} />)}
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content={SITE.twitterHandle} />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
+
+<!-- Structured Data (JSON-LD) -->
+<script type="application/ld+json" set:html={JSON.stringify(mainJsonLd)} />
+{breadcrumbJsonLd && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />}
+
+{
+  SITE.adsenseClientId && (
+    <script
+      async
+      src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsenseClientId}`}
+      crossorigin="anonymous"
+    />
+  )
+}

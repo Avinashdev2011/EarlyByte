@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../site.config';
+---
+
+<BaseLayout title="Contact" description={`Contact ${SITE.name}.`}>
+  <div class="prose">
+    <h1>Contact {SITE.name}</h1>
+    <p>Have a news tip, correction, or partnership inquiry? Reach us at:</p>
+    <ul>
+      <li>Email: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+    </ul>
+  </div>
+</BaseLayout>

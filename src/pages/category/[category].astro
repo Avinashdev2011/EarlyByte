@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { CATEGORIES } from '../../site.config';
+
+export async function getStaticPaths() {
+  return Object.keys(CATEGORIES).map((category) => ({
+    params: { category },
+  }));
+}
+
+const { category } = Astro.params;
+const meta = CATEGORIES[category!] ?? { label: category, description: '' };
+
+const posts = (
+  await getCollection('news', ({ data }) => !data.draft && data.category === category)
+).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<BaseLayout title={`${meta.label} News`} description={meta.description}>
+  <header class="cat-header">
+    <span class="kicker">Section</span>
+    <h1>{meta.label}</h1>
+    <p>{meta.description}</p>
+  </header>
+
+  <AdSlot variant="728x90" />
+
+  {
+    posts.length > 0 ? (
+      <div class="grid-cards">
+        {posts.map((post) => <ArticleCard post={post} />)}
+      </div>
+    ) : (
+      <p class="empty">No published articles in this category yet.</p>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .cat-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--border-strong);
+  }
+  .cat-header h1 {
+    font-family: var(--font-serif);
+    margin: 0.4rem 0 0.35rem;
+  }
+  .cat-header p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+  .empty {
+    color: var(--text-muted);
+  }
+</style>

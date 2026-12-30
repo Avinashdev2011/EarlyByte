@@ -1,0 +1,236 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import Newsletter from '../../components/Newsletter.astro';
+import { CATEGORIES, SITE } from '../../site.config';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('news', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { title, description, pubDate, updatedDate, category, author, sourceName, sourceUrl, tags } = post.data;
+const categoryLabel = CATEGORIES[category]?.label ?? category;
+const wordCount = (post.body ?? '').split(/\s+/).filter(Boolean).length;
+const readMinutes = Math.max(1, Math.ceil(wordCount / 200));
+
+const allPosts = await getCollection('news', ({ data }) => !data.draft);
+const relatedPosts = allPosts
+  .filter((p) => p.id !== post.id && p.data.category === category)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+const fallbackRelated =
+  relatedPosts.length > 0
+    ? relatedPosts
+    : allPosts
+        .filter((p) => p.id !== post.id)
+        .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+        .slice(0, 3);
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  type="article"
+  pubDate={pubDate}
+  updatedDate={updatedDate}
+  author={author}
+  category={categoryLabel}
+  categorySlug={category}
+  tags={tags}
+>
+  <article class="article-container">
+    <nav aria-label="Breadcrumb" class="breadcrumbs">
+      <a href="/">Home</a>
+      <span>/</span>
+      <a href={`/category/${category}/`}>{categoryLabel}</a>
+      <span>/</span>
+      <span aria-current="page">{title}</span>
+    </nav>
+
+    <header class="article-header">
+      <a href={`/category/${category}/`} class="kicker">{categoryLabel}</a>
+      <h1>{title}</h1>
+      <p class="article-lead">{description}</p>
+      <div class="article-meta">
+        <span>By <strong>{author}</strong></span>
+        <span>&middot;</span>
+        <time datetime={pubDate.toISOString()}>
+          {pubDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+        </time>
+        <span>&middot;</span>
+        <span>{readMinutes} min read</span>
+      </div>
+    </header>
+
+    <div class="desktop-ad">
+      <AdSlot variant="468x60" />
+    </div>
+    <div class="mobile-ad">
+      <AdSlot variant="320x50" />
+    </div>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {
+      sourceUrl && (
+        <div class="source-box">
+          <strong>Primary Source:</strong>{' '}
+          <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
+            {sourceName ?? sourceUrl}
+          </a>
+        </div>
+      )
+    }
+
+    {
+      SITE.adsterra.enabled && SITE.adsterra.smartlinkUrl && (
+        <p class="sponsored-cta">
+          <a href={SITE.adsterra.smartlinkUrl} target="_blank" rel="sponsored noopener noreferrer">
+            Recommended Partner Resource &rarr;
+          </a>
+        </p>
+      )
+    }
+
+    {
+      tags.length > 0 && (
+        <div class="tag-row" aria-label="Tags">
+          {tags.map((tag) => (
+            <span class="tag">#{tag}</span>
+          ))}
+        </div>
+      )
+    }
+
+    <AdSlot variant="300x250" />
+    <AdSlot variant="native" label="Sponsored Stories" />
+
+    {
+      fallbackRelated.length > 0 && (
+        <section class="related-section" aria-labelledby="related-heading">
+          <h2 id="related-heading">More from {SITE.name}</h2>
+          <div class="grid-cards">
+            {fallbackRelated.map((rel) => (
+              <ArticleCard post={rel} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <Newsletter />
+  </article>
+</BaseLayout>
+
+<style>
+  .mobile-ad {
+    display: none;
+  }
+  .breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 0.85rem;
+    flex-wrap: wrap;
+  }
+  .breadcrumbs a {
+    color: var(--text-muted);
+  }
+  .breadcrumbs span[aria-current='page'] {
+    color: var(--text);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 42ch;
+  }
+  .article-container {
+    max-width: 72ch;
+    margin: 0 auto;
+  }
+  .article-header {
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+  }
+  .article-header h1 {
+    font-family: var(--font-serif);
+    margin: 0.5rem 0 0.75rem;
+    font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+    line-height: 1.18;
+  }
+  .article-lead {
+    margin: 0 0 1rem;
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .article-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .source-box {
+    margin-top: 2rem;
+    padding: 0.9rem 1.1rem;
+    border-left: 3px solid var(--border-strong);
+    background: var(--bg-subtle);
+    font-size: 0.92rem;
+  }
+  .source-box a {
+    color: var(--link);
+    text-decoration: underline;
+  }
+  .sponsored-cta {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .tag-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 1.25rem;
+  }
+  .tag {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius);
+  }
+  .related-section {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--border-strong);
+  }
+  .related-section h2 {
+    font-family: var(--font-serif);
+    margin: 0 0 1rem;
+    font-size: 1.35rem;
+  }
+  @media (max-width: 640px) {
+    .desktop-ad {
+      display: none;
+    }
+    .mobile-ad {
+      display: block;
+    }
+  }
+</style>
