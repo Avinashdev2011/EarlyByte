@@ -1,14 +1,39 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import NewsSidebar from '../components/NewsSidebar.astro';
 import { SITE } from '../site.config';
 ---
 
 <BaseLayout title="Contact" description={`Contact ${SITE.name}.`}>
-  <div class="prose">
-    <h1>Contact {SITE.name}</h1>
-    <p>Have a news tip, correction, or partnership inquiry? Reach us at:</p>
-    <ul>
-      <li>Email: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
-    </ul>
+  <div class="page-grid">
+    <div class="prose">
+      <span class="kicker">Newsroom</span>
+      <h1 class="page-title">Contact {SITE.name}</h1>
+      <p>Have a news tip, correction, or partnership inquiry? Reach our editorial desk at:</p>
+      <ul>
+        <li>Email: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+        <li>RSS Feed: <a href="/rss.xml">/rss.xml</a></li>
+      </ul>
+    </div>
+    <NewsSidebar />
   </div>
 </BaseLayout>
+
+<style>
+  .page-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 2.25rem;
+    align-items: start;
+  }
+  .page-title {
+    font-family: var(--font-serif);
+    margin: 0.35rem 0 1rem;
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+  }
+  @media (max-width: 960px) {
+    .page-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

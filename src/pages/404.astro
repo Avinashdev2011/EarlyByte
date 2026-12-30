@@ -1,23 +1,31 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import NewsSidebar from '../components/NewsSidebar.astro';
 ---
 
 <BaseLayout title="Page Not Found" description="The requested page could not be found.">
-  <section class="not-found">
-    <span class="kicker">404 Error</span>
-    <h1>Article or Page Not Found</h1>
-    <p>The story you are looking for may have moved or been archived.</p>
-    <div class="actions">
-      <a href="/" class="btn">Back to Front Page</a>
-      <a href="/search/" class="btn btn-outline">Search Archive</a>
-    </div>
-  </section>
+  <div class="page-grid">
+    <section class="not-found">
+      <span class="kicker">404 Error</span>
+      <h1>Article or Page Not Found</h1>
+      <p>The story you are looking for may have moved or been archived.</p>
+      <div class="actions">
+        <a href="/" class="btn">Back to Front Page</a>
+        <a href="/search/" class="btn btn-outline">Search Archive</a>
+      </div>
+    </section>
+    <NewsSidebar />
+  </div>
 </BaseLayout>
 
 <style>
+  .page-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 2.25rem;
+    align-items: start;
+  }
   .not-found {
-    max-width: 56ch;
-    margin: 3rem auto;
     padding: 2rem;
     border: 1px solid var(--border);
     border-top: 3px solid var(--border-strong);
@@ -45,5 +53,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   .btn-outline:hover {
     background: var(--text);
     color: #ffffff;
+  }
+  @media (max-width: 960px) {
+    .page-grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

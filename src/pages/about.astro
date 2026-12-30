@@ -1,18 +1,48 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import NewsSidebar from '../components/NewsSidebar.astro';
 import { SITE } from '../site.config';
 ---
 
 <BaseLayout title="About" description={`About ${SITE.name} and our editorial workflow.`}>
-  <div class="prose">
-    <h1>About {SITE.name}</h1>
-    <p>
-      {SITE.name} delivers fast, concise coverage of technology releases, artificial intelligence,
-      developer tooling, cloud infrastructure, and cybersecurity.
-    </p>
-    <p>
-      We monitor primary engineering blogs, open-source release notes, and official advisories so
-      readers get accurate updates early—summarized clearly with direct links to original sources.
-    </p>
+  <div class="page-grid">
+    <div class="prose">
+      <span class="kicker">Publication</span>
+      <h1 class="page-title">About {SITE.name}</h1>
+      <p>
+        {SITE.name} delivers fast, concise coverage of technology releases, artificial intelligence,
+        developer tooling, cloud infrastructure, hardware, and cybersecurity.
+      </p>
+      <p>
+        We monitor primary engineering blogs, open-source release notes, and official advisories so
+        readers get accurate updates early—summarized clearly with direct links to original sources.
+      </p>
+      <h2>Editorial Approach</h2>
+      <ul>
+        <li><strong>Speed &amp; Clarity:</strong> Short, scannable briefs focused on what changed and why it matters.</li>
+        <li><strong>Primary Sources:</strong> Direct attribution to official announcements and technical documentation.</li>
+        <li><strong>Reader First:</strong> Fast static pages built for mobile and desktop readability.</li>
+      </ul>
+    </div>
+    <NewsSidebar />
   </div>
 </BaseLayout>
+
+<style>
+  .page-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 2.25rem;
+    align-items: start;
+  }
+  .page-title {
+    font-family: var(--font-serif);
+    margin: 0.35rem 0 1rem;
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+  }
+  @media (max-width: 960px) {
+    .page-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
