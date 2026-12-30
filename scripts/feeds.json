@@ -1,29 +1,29 @@
 {
   "feeds": [
     {
-      "name": "Hacker News Frontpage",
-      "url": "https://hnrss.org/frontpage",
+      "name": "Google News — Technology",
+      "url": "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-US&gl=US&ceid=US:en",
       "category": "devtools"
     },
     {
-      "name": "Cloudflare Blog",
-      "url": "https://blog.cloudflare.com/rss/",
-      "category": "cloud"
-    },
-    {
-      "name": "GitHub Blog",
-      "url": "https://github.blog/feed/",
-      "category": "devtools"
-    },
-    {
-      "name": "Google AI Blog",
-      "url": "https://blog.google/technology/ai/rss/",
+      "name": "Google News — AI",
+      "url": "https://news.google.com/rss/search?q=artificial+intelligence+OR+AI+models+when:2d&hl=en-US&gl=US&ceid=US:en",
       "category": "ai"
     },
     {
-      "name": "Krebs on Security",
-      "url": "https://krebsonsecurity.com/feed/",
+      "name": "Google News — Cybersecurity",
+      "url": "https://news.google.com/rss/search?q=cybersecurity+OR+passkeys+OR+security+update+when:2d&hl=en-US&gl=US&ceid=US:en",
       "category": "security"
+    },
+    {
+      "name": "Google News — Hardware & Chips",
+      "url": "https://news.google.com/rss/search?q=laptop+processor+OR+GPU+OR+smart+glasses+when:2d&hl=en-US&gl=US&ceid=US:en",
+      "category": "hardware"
+    },
+    {
+      "name": "Google News — Cloud",
+      "url": "https://news.google.com/rss/search?q=cloud+computing+OR+edge+network+when:2d&hl=en-US&gl=US&ceid=US:en",
+      "category": "cloud"
     }
   ]
 }

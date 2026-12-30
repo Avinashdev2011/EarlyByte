@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Automated RSS/Atom tech news collector for EarlyByte (Astro).
+"""Automated Google News / RSS / Atom tech news collector for EarlyByte (Astro).
 
 Fetches curated feeds from scripts/feeds.json, deduplicates against
 scripts/seen_items.json, and writes clean Markdown briefs to src/content/news/.
@@ -27,6 +27,14 @@ SEEN_FILE = ROOT_DIR / "scripts" / "seen_items.json"
 NEWS_DIR = ROOT_DIR / "src" / "content" / "news"
 
 USER_AGENT = "EarlyByteNewsBot/1.0 (+https://earlybyte.pages.dev)"
+
+CATEGORY_IMAGES = {
+    "ai": "/images/news/ai-agents-workflows.jpg",
+    "security": "/images/news/post-quantum-encryption.jpg",
+    "hardware": "/images/news/smart-glasses-ai.jpg",
+    "devtools": "/images/news/lightweight-web-frameworks.jpg",
+    "cloud": "/images/news/edge-datacenter-cloud.jpg",
+}
 
 
 def strip_html(raw: str) -> str:
@@ -79,18 +87,38 @@ def fetch_xml(url: str, timeout: int = 15) -> ET.Element | None:
         return None
 
 
-def extract_entries(root: ET.Element) -> list[dict[str, str]]:
-    """Extract normalized entries from RSS 2.0 or Atom feeds."""
+def clean_google_news_title(title: str, publisher: str) -> str:
+    """Strip trailing ' - Publisher' suffix added by Google News."""
+    if publisher and title.endswith(f" - {publisher}"):
+        return title[: -(len(publisher) + 3)].strip()
+    return title
+
+
+def extract_entries(root: ET.Element, default_source: str) -> list[dict[str, str]]:
+    """Extract normalized entries from RSS 2.0 (including Google News) or Atom feeds."""
     entries: list[dict[str, str]] = []
 
     # RSS 2.0
     for item in root.findall("./channel/item"):
-        title = (item.findtext("title") or "").strip()
+        raw_title = (item.findtext("title") or "").strip()
         link = (item.findtext("link") or "").strip()
         desc = strip_html(item.findtext("description") or "")
-        pub = item.findtext("pubDate")
+        pub = item.findtext("pubDate") or ""
+        source_el = item.find("source")
+        publisher = (source_el.text or "").strip() if source_el is not None and source_el.text else ""
+        title = clean_google_news_title(raw_title, publisher)
+        source_name = publisher or default_source
+
         if title and link:
-            entries.append({"title": title, "link": link, "summary": desc, "pubDate": pub or ""})
+            entries.append(
+                {
+                    "title": title,
+                    "link": link,
+                    "summary": desc,
+                    "pubDate": pub,
+                    "sourceName": source_name,
+                }
+            )
 
     if entries:
         return entries
@@ -109,7 +137,15 @@ def extract_entries(root: ET.Element) -> list[dict[str, str]]:
         )
         pub = entry.findtext("atom:updated", namespaces=ns) or entry.findtext("updated") or ""
         if title and link:
-            entries.append({"title": title, "link": link, "summary": summary, "pubDate": pub})
+            entries.append(
+                {
+                    "title": title,
+                    "link": link,
+                    "summary": summary,
+                    "pubDate": pub,
+                    "sourceName": default_source,
+                }
+            )
 
     return entries
 
@@ -144,15 +180,16 @@ def main() -> int:
 
     created = 0
     for feed in feeds:
-        name = feed["name"]
+        feed_name = feed["name"]
         url = feed["url"]
         category = feed.get("category", "devtools")
+        default_image = CATEGORY_IMAGES.get(category, "/images/news/lightweight-web-frameworks.jpg")
 
         root = fetch_xml(url)
         if root is None:
             continue
 
-        items = extract_entries(root)
+        items = extract_entries(root, feed_name)
         added_for_feed = 0
 
         for item in items:
@@ -168,11 +205,17 @@ def main() -> int:
             slug = f"{date_prefix}-{slugify(item['title'])}-{item_hash[:6]}"
             out_path = NEWS_DIR / f"{slug}.md"
 
-            summary = item["summary"][:220].rstrip()
-            if len(item["summary"]) > 220:
-                summary += "..."
-            if not summary:
-                summary = f"Early coverage from {name}: {item['title']}."
+            raw_summary = item["summary"]
+            # Google News RSS descriptions often repeat the title + publisher; provide a clean editorial summary if identical
+            if not raw_summary or raw_summary.lower().startswith(item["title"].lower()[:30]):
+                summary = (
+                    f"Latest coverage reported by {item['sourceName']}: {item['title']}. "
+                    f"Read the key highlights and primary report below."
+                )
+            else:
+                summary = raw_summary[:220].rstrip()
+                if len(raw_summary) > 220:
+                    summary += "..."
 
             draft_flag = "false" if args.publish else "true"
             md = (
@@ -181,16 +224,21 @@ def main() -> int:
                 f'description: "{yaml_escape(summary)}"\n'
                 f"pubDate: {dt.strftime('%Y-%m-%dT%H:%M:%SZ')}\n"
                 f'category: "{category}"\n'
-                f'tags: ["{category}", "tech-news"]\n'
+                f'tags: ["{category}", "tech-news", "google-news"]\n'
                 f'author: "EarlyByte Editorial"\n'
-                f'sourceName: "{yaml_escape(name)}"\n'
+                f'image: "{default_image}"\n'
+                f'imageAlt: "{yaml_escape(item["title"])}"\n'
+                f'sourceName: "{yaml_escape(item["sourceName"])}"\n'
                 f'sourceUrl: "{yaml_escape(item["link"])}"\n'
                 f"featured: false\n"
                 f"draft: {draft_flag}\n"
                 f"---\n\n"
                 f"{summary}\n\n"
-                f"## Key Takeaway\n\n"
-                f"Reported via **{name}**. Review the primary announcement for full technical specifications and release notes.\n"
+                f"## Key Highlights\n\n"
+                f"- **Topic:** {item['title']}\n"
+                f"- **Reported By:** {item['sourceName']}\n"
+                f"- **Category:** {category.upper()}\n\n"
+                f"Review the primary source link below for the full announcement and technical details.\n"
             )
 
             out_path.write_text(md, encoding="utf-8")
