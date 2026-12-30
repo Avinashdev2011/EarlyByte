@@ -28,6 +28,15 @@ const gridPosts = posts.filter((p) => p.id !== leadPost?.id).slice(0, 12);
       {
         leadPost && (
           <article class="lead-story">
+            {leadPost.data.image && (
+              <a href={`/news/${leadPost.id}/`} class="lead-img-link">
+                <img
+                  src={leadPost.data.image}
+                  alt={leadPost.data.imageAlt ?? leadPost.data.title}
+                  class="lead-img"
+                />
+              </a>
+            )}
             <a href={`/category/${leadPost.data.category}/`} class="kicker">
               Top Story &middot; {CATEGORIES[leadPost.data.category]?.label ?? leadPost.data.category}
             </a>
@@ -140,6 +149,18 @@ const gridPosts = posts.filter((p) => p.id !== leadPost?.id).slice(0, 12);
     font-size: clamp(1.85rem, 3.5vw, 2.65rem);
     line-height: 1.15;
     margin: 0.5rem 0 0.85rem;
+  }
+  .lead-img-link {
+    display: block;
+    margin-bottom: 0.9rem;
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .lead-img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
   }
   .lead-story h1 a {
     color: var(--text);

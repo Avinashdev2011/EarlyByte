@@ -7,7 +7,7 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { title, description, pubDate, category, author, sourceName } = post.data;
+const { title, description, pubDate, category, author, sourceName, image, imageAlt } = post.data;
 const categoryLabel = CATEGORIES[category]?.label ?? category;
 const formattedDate = pubDate.toLocaleDateString('en-US', {
   month: 'short',
@@ -17,6 +17,13 @@ const formattedDate = pubDate.toLocaleDateString('en-US', {
 ---
 
 <article class="news-card">
+  {
+    image && (
+      <a href={`/news/${post.id}/`} class="card-thumb-link">
+        <img src={image} alt={imageAlt ?? title} class="card-thumb" loading="lazy" />
+      </a>
+    )
+  }
   <div class="card-top">
     <a href={`/category/${category}/`} class="kicker">{categoryLabel}</a>
     <time datetime={pubDate.toISOString()}>{formattedDate}</time>
@@ -43,6 +50,18 @@ const formattedDate = pubDate.toLocaleDateString('en-US', {
   }
   .news-card:hover {
     border-top-color: var(--border-strong);
+  }
+  .card-thumb-link {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius);
+    margin-bottom: 0.25rem;
+  }
+  .card-thumb {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
   }
   .card-top {
     display: flex;

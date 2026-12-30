@@ -5,7 +5,7 @@ pubDate: 2026-12-30T18:00:00Z
 category: "devtools"
 tags: ["automation", "rss", "astro", "tech-news"]
 author: "EarlyByte Editorial"
-featured: true
+featured: false
 draft: false
 ---
 

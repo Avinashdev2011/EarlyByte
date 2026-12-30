@@ -11,6 +11,8 @@ const news = defineCollection({
     category: z.enum(['ai', 'devtools', 'security', 'hardware', 'cloud']),
     tags: z.array(z.string()).default([]),
     author: z.string().default('EarlyByte Editorial'),
+    image: z.string().optional(),
+    imageAlt: z.string().optional(),
     sourceName: z.string().optional(),
     sourceUrl: z.string().url().optional(),
     featured: z.boolean().default(false),

@@ -12,6 +12,7 @@ interface Props {
   category?: string;
   categorySlug?: string;
   tags?: string[];
+  image?: string;
 }
 
 const {
@@ -25,10 +26,11 @@ const {
   category,
   categorySlug,
   tags = [],
+  image,
 } = Astro.props;
 
 const canonicalUrl = new URL(canonicalPath, SITE.url).toString();
-const ogImageUrl = new URL('/og-default.svg', SITE.url).toString();
+const ogImageUrl = new URL(image || '/og-default.svg', SITE.url).toString();
 const fullTitle = title === SITE.name ? `${SITE.name} — ${SITE.tagline}` : `${title} | ${SITE.name}`;
 
 const mainJsonLd =

@@ -16,7 +16,8 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
-const { title, description, pubDate, updatedDate, category, author, sourceName, sourceUrl, tags } = post.data;
+const { title, description, pubDate, updatedDate, category, author, image, imageAlt, sourceName, sourceUrl, tags } =
+  post.data;
 const categoryLabel = CATEGORIES[category]?.label ?? category;
 const wordCount = (post.body ?? '').split(/\s+/).filter(Boolean).length;
 const readMinutes = Math.max(1, Math.ceil(wordCount / 200));
@@ -45,6 +46,7 @@ const fallbackRelated =
   category={categoryLabel}
   categorySlug={category}
   tags={tags}
+  image={image}
 >
   <article class="article-container">
     <nav aria-label="Breadcrumb" class="breadcrumbs">
@@ -76,6 +78,15 @@ const fallbackRelated =
     <div class="mobile-ad">
       <AdSlot variant="320x50" />
     </div>
+
+    {
+      image && (
+        <figure class="article-figure">
+          <img src={image} alt={imageAlt ?? title} class="article-hero-img" />
+          {imageAlt && <figcaption>{imageAlt}</figcaption>}
+        </figure>
+      )
+    }
 
     <div class="prose">
       <Content />
@@ -183,6 +194,21 @@ const fallbackRelated =
     gap: 0.5rem;
     flex-wrap: wrap;
     font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .article-figure {
+    margin: 0 0 1.75rem;
+  }
+  .article-hero-img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius);
+    display: block;
+  }
+  .article-figure figcaption {
+    margin-top: 0.45rem;
+    font-size: 0.8rem;
     color: var(--text-muted);
   }
   .source-box {
