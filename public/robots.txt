@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
+Sitemap: https://earlybyte.pages.dev/sitemap.xml
 Sitemap: https://earlybyte.pages.dev/sitemap-index.xml
